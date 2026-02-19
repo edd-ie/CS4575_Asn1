@@ -125,3 +125,70 @@ double *square_m2(double *const a, double *const b, const int N)
 
     return c;
 }
+
+int main(int argc, char **argv)
+{
+    if (argc < 3)
+    {
+        printf("Error!!\nInsufficient input expected: ./{prog} {N} {mode}\n");
+        return 1;
+    }
+
+    const int N = atoi(argv[1]);
+    const int mode = atoi(argv[2]);
+
+    int threads = (mode == 5) ? 1 : 4;
+    omp_set_num_threads(threads);
+
+    printf("\n========================================================\n");
+    printf("N: \t %d | Mode: %d | Threads: %d", N, mode, omp_get_max_threads());
+    printf("\n========================================================\n");
+
+    double *A = allocMat(N, 1);
+    if (!A)
+        exit(1);
+    double *B = allocMat(N, 2);
+    if (!B)
+    {
+        free(A);
+        exit(1);
+    }
+
+    double *C = NULL;
+    double start = 0, m_time = 0;
+    double sum_val, sum_val2, max_val;
+    long long check_val;
+
+    if (mode == 0)
+    {
+        start = omp_get_wtime();
+        C = square_mat(A, B, N);
+        m_time = omp_get_wtime() - start;
+    }
+    else if (mode == 1)
+    {
+        start = omp_get_wtime();
+        C = square_m1(A, B, N);
+        m_time = omp_get_wtime() - start;
+    }
+
+    sum_val = sum_mat1(C, N);
+    max_val = max_mat1(C, N);
+    check_val = checksum(C, N);
+
+    printf("Analytics Summary:\n");
+    printf("Multiplication: %f s\n", m_time);
+
+    printf("--------------------------------------------------------\n");
+
+    free(A);
+    free(B);
+
+    if (C != NULL)
+    {
+
+        free(C);
+    }
+
+    return 0;
+}
