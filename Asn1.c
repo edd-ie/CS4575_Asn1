@@ -126,6 +126,91 @@ double *square_m2(double *const a, double *const b, const int N)
     return c;
 }
 
+double *square_m4(double *const a, double *const b, const int N)
+{
+    double *c = allocMatZeros(N);
+    if (c == NULL)
+    {
+        free(a);
+        free(b);
+        exit(1);
+    }
+
+    int block_size = 16;
+
+#pragma omp parallel
+    {
+
+#pragma omp single
+        {
+#pragma omp taskgroup
+            {
+                for (int row_start = 0; row_start < N; row_start += block_size)
+                {
+#pragma omp task shared(a, b, c, N) firstprivate(row_start)
+                    {
+                        int row_end = (row_start + block_size > N) ? N : row_start + block_size;
+                        for (int i = row_start; i < row_end; i++)
+                        {
+                            for (int j = 0; j < N; j++)
+                            {
+                                double sum = 0;
+                                for (int k = 0; k < N; k++)
+                                {
+                                    sum += a[i * N + k] * b[k * N + j];
+                                }
+                                c[i * N + j] = sum;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return c;
+}
+
+double *square_m5(double *const a, double *const b, const int N)
+{
+    double *c = allocMatZeros(N);
+
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            double sum = 0.0;
+#pragma omp simd
+            for (int k = 0; k < N; k++)
+            {
+                sum += a[i * N + k] * b[k * N + j];
+            }
+            c[i * N + j] = sum;
+        }
+    }
+    return c;
+}
+
+double *square_m6(double *const a, double *const b, const int N)
+{
+    double *c = allocMatZeros(N);
+#pragma omp parallel for
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            double sum = 0;
+#pragma omp simd reduction(+ : sum)
+            for (int k = 0; k < N; k++)
+            {
+                sum += a[i * N + k] * b[k * N + j];
+            }
+            c[i * N + j] = sum;
+        }
+    }
+    return c;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 3)
