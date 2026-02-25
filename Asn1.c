@@ -211,6 +211,123 @@ double *square_m6(double *const a, double *const b, const int N)
     return c;
 }
 
+double sum_mat(double *const x, const int N)
+{
+    double sum = 0;
+
+    for (int row = 0; row < N * N; row++)
+    {
+        sum += x[row];
+    }
+
+    return sum;
+}
+
+double sum_mat1(double *const x, const int N)
+{
+    double sum = 0;
+    const int size = N * N;
+
+#pragma omp parallel for default(none) shared(x) firstprivate(size) schedule(static) reduction(+ : sum)
+    for (int row = 0; row < size; row++)
+    {
+        sum += x[row];
+    }
+
+    return sum;
+}
+
+double sum_mat1b(double *const x, const int N)
+{
+    double sum = 0;
+    const int size = N * N;
+    const int chunk = size / omp_get_num_threads();
+
+#pragma omp parallel for default(none) shared(x, chunk) firstprivate(size) schedule(dynamic, chunk) reduction(+ : sum)
+    for (int row = 0; row < size; row++)
+    {
+        sum += x[row];
+    }
+
+    return sum;
+}
+
+double max_mat(double *const x, const int N)
+{
+    double maxV = -1e18;
+    int size = N * N;
+
+    for (int row = 0; row < size; row++)
+    {
+        maxV = MAX(x[row], maxV);
+    }
+
+    return maxV;
+}
+
+double max_mat1(double *const x, const int N)
+{
+    double maxV = -1e18;
+    int size = N * N;
+
+#pragma omp parallel for reduction(max : maxV) shared(x)
+    for (int row = 0; row < size; row++)
+    {
+        maxV = MAX(x[row], maxV);
+    }
+
+    return maxV;
+}
+
+long long checksum(double *const x, const int N)
+{
+    long long checksum = 0;
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            checksum += (long long)(x[i * N + j] * 1000.0) % 100000;
+        }
+    }
+    return checksum;
+}
+
+long long checksum3A(double *const x, const int N)
+{
+    long long checksum = 0;
+
+#pragma omp parallel for collapse(2) shared(checksum)
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            long long val = (long long)(x[i * N + j] * 1000.0) % 100000;
+#pragma omp atomic
+            checksum += val;
+        }
+    }
+    return checksum;
+}
+
+long long checksum3B(double *const x, const int N)
+{
+    long long checksum = 0;
+
+#pragma omp parallel for default(none) collapse(2) shared(x, N, checksum)
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j < N; j++)
+        {
+            long long val = (long long)(x[i * N + j] * 1000.0) % 100000;
+#pragma omp critical
+            {
+                checksum += val;
+            }
+        }
+    }
+    return checksum;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 3)
