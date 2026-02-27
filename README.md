@@ -6,9 +6,13 @@
 
 This project implements square matrix multiplication ($C = A \times B$) using various OpenMP parallelization strategies, including work-sharing loops, task-based decomposition, and SIMD vectorization.
 
-### 2. Compilation
+### 2. Authorship & Academic Integrity
 
-To compile the program using the provided Makefile, run:
+**Author:** I confirm that the code in Asn1.c was developed incrementally by me. The Git history provided reflects the actual development stages of the project.
+
+### 3. Compilation & Build
+
+To compile the program using the provided Makefile:
 
 ```Bash
 make
@@ -16,7 +20,7 @@ make
 
 _Note: This uses gcc with the -O3 optimization flag and -fopenmp for parallel support._
 
-### 3. Usage
+### 4. Usage
 
 The executable accepts two arguments: Matrix Dimension ($N$) and Execution Mode.
 
@@ -24,7 +28,7 @@ The executable accepts two arguments: Matrix Dimension ($N$) and Execution Mode.
 ./Asn1 <N> <mode>
 ```
 
-Execution Modes:
+Execution Modes
 
 - 0 - Serial Baseline (Triple Loop)
 - 1 - Threaded: Standard parallel for (Dynamic Scheduling)
@@ -34,7 +38,9 @@ Execution Modes:
 - 5 - SIMD: Single-threaded Vectorization
 - 6 - Hybrid: parallel for simd (Threads + Vectorization)
 
-### 4. Automation with Makefile
+### 5. Automation
+
+#### Single test runs
 
 You can use the following make targets to run specific modes with the default $N=512$:
 
@@ -62,7 +68,20 @@ To remove the compiled binary:
 make clean
 ```
 
-### 5. Experimental Setup
+#### Batch run & Data Collection
+
+To satisfy the repetition protocol (11 runs, discarding the first), use the provided collection script:
+
+```Bash
+chmod +x collect_data.sh && ./collect_data.sh
+```
+
+This script generates:
+
+- `results/raw_runs.csv`: Every individual timing run.
+- `results/timings.csv`: Aggregated averages for report plotting.
+
+### 6. Experimental Setup
 
 ```
 Architecture:             x86_64
@@ -77,9 +96,6 @@ CPU(s):                   8
     Model:                142
     Thread(s) per core:   2
     Core(s) per socket:   4
-    Socket(s):            1
-    Stepping:             10
-    BogoMIPS:             3599.99
 
 Virtualization features:
   Hypervisor vendor:      Microsoft
@@ -95,7 +111,3 @@ NUMA:
   NUMA node(s):           1
   NUMA node0 CPU(s):      0-7
 ```
-
-### 6. Performance Methodology
-
-All results reported in the `report.pdf` are calculated as the average of 10 runs, with the first "cold" run discarded to ensure cache consistency and timing accuracy.
