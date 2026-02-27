@@ -8,7 +8,7 @@ TARGET = Asn1
 SRC = Asn1.c
 
 # Matric dimension
-N = 1000
+N = 512
 
 # Default target
 all: $(TARGET)

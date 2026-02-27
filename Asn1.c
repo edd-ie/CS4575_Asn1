@@ -136,7 +136,7 @@ double *square_m4(double *const a, double *const b, const int N)
         exit(1);
     }
 
-    int block_size = 16;
+    int block_size = 64;
 
 #pragma omp parallel
     {
@@ -339,8 +339,15 @@ int main(int argc, char **argv)
     const int N = atoi(argv[1]);
     const int mode = atoi(argv[2]);
 
-    int threads = (mode == 5) ? 1 : 4;
-    omp_set_num_threads(threads);
+    if (mode == 5)
+    {
+        omp_set_num_threads(1);
+    }
+    else
+    {
+        int num_t = omp_get_max_threads();
+        omp_set_num_threads(num_t);
+    }
 
     printf("\n========================================================\n");
     printf("N: \t %d | Mode: %d | Threads: %d", N, mode, omp_get_max_threads());
